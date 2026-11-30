@@ -27,19 +27,29 @@ $proposals = mey_items( 'mey_proposta' );
 
 	<?php if ( $proposals ) : ?>
 		<section class="wrap proposals" aria-labelledby="climb-proposte">
-			<h3 id="climb-proposte" class="eyebrow"><?php echo esc_html( mey_get( 'proposals_title' ) ); ?></h3>
-			<div class="proposals__grid">
-				<?php
-				foreach ( $proposals as $p ) :
-					$desc = function_exists( 'get_field' ) ? get_field( 'proposta_descrizione', $p->ID ) : get_post_meta( $p->ID, 'proposta_descrizione', true );
-					?>
-					<article class="proposal">
-						<h4 class="proposal__title"><?php echo esc_html( get_the_title( $p ) ); ?></h4>
-						<?php if ( $desc ) : ?>
-							<p class="proposal__desc"><?php echo esc_html( $desc ); ?></p>
-						<?php endif; ?>
-					</article>
-				<?php endforeach; ?>
+			<div class="wall">
+				<h3 id="climb-proposte" class="eyebrow"><?php echo esc_html( mey_get( 'proposals_title' ) ); ?></h3>
+				<div class="proposals__grid">
+					<?php
+					// Le prese: forme e colori si alternano da sole, una per proposta.
+					$holds = array(
+						array( 'M6 22C4 12 12 4 23 5c10 1 17 7 16 16-1 8-9 12-18 12C12 33 7 30 6 22z', '#D9A04A' ),
+						array( 'M4 18C5 9 14 3 24 4c9 1 15 8 14 17-2 9-11 13-20 11C9 30 3 26 4 18z', '#9DB8A8' ),
+						array( 'M8 24C3 16 9 5 20 4c12-1 19 8 17 18-2 8-10 11-17 11C14 33 11 30 8 24z', '#C98B6B' ),
+					);
+					foreach ( $proposals as $i => $p ) :
+						$desc = function_exists( 'get_field' ) ? get_field( 'proposta_descrizione', $p->ID ) : get_post_meta( $p->ID, 'proposta_descrizione', true );
+						$hold = $holds[ $i % count( $holds ) ];
+						?>
+						<article class="proposal">
+							<svg class="hold" viewBox="0 0 44 36" aria-hidden="true"><path d="<?php echo esc_attr( $hold[0] ); ?>" fill="<?php echo esc_attr( $hold[1] ); ?>"/><circle cx="22" cy="18" r="3" fill="rgba(46,42,36,.45)"/></svg>
+							<h4 class="proposal__title"><?php echo esc_html( get_the_title( $p ) ); ?></h4>
+							<?php if ( $desc ) : ?>
+								<p class="proposal__desc"><?php echo esc_html( $desc ); ?></p>
+							<?php endif; ?>
+						</article>
+					<?php endforeach; ?>
+				</div>
 			</div>
 		</section>
 	<?php endif; ?>
