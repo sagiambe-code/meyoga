@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 
-foreach ( array( 'hero', 'about', 'yoga', 'climb', 'newsletter', 'contact' ) as $section ) {
+foreach ( array( 'hero', 'about', 'yoga', 'climb', 'newsletter', 'contact', 'closing' ) as $section ) {
 	get_template_part( 'template-parts/' . $section );
 }
 

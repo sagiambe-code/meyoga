@@ -86,6 +86,8 @@ function mey_home_fields() {
 		mey_field( 'lessons_note', 'Nota sugli orari', 'text', array( 'instructions' => 'Le lezioni si modificano dal menu «Lezioni» a sinistra.' ) ),
 		mey_field( 'lessons_note_link', 'Nota sugli orari: testo del link ai contatti' ),
 		mey_field( 'retreats_note', 'Nota su ritiri ed eventi', 'text', array( 'instructions' => 'Termina con il link a Instagram.' ) ),
+		mey_field( 'closing_lines', 'Saluto finale (in fondo alla pagina)', 'textarea', array( 'rows' => 3, 'new_lines' => '', 'instructions' => 'Una frase per riga, come le dici a fine lezione. Lascia vuoto per nascondere la fascia.' ) ),
+		mey_field( 'closing_signature', 'Saluto finale: firma' ),
 
 		mey_tab( 'climb', 'Climb' ),
 		mey_field( 'climb_intro', 'Frase accanto al titolo «Climb»', 'textarea', $area ),

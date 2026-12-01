@@ -4,7 +4,7 @@ Theme URI: https://filobottega.it
 Author: Filo – bottega creativa
 Author URI: https://filobottega.it
 Description: Tema su misura per Mey, insegnante di yoga e climber. Home a pagina unica con capitoli Yoga e Climb; contenuti modificabili dalla bacheca con ACF.
-Version: 1.1.0
+Version: 1.2.0
 Requires at least: 6.4
 Requires PHP: 8.0
 License: Proprietario – realizzato per Mey
@@ -242,6 +242,13 @@ h1, h2, h3, h4, p, blockquote, dl, dd { margin: 0; }
 .cform__notice--ok { background: #E4EEE6; color: var(--ink); }
 .cform__notice--err { background: #F6E3DA; color: #7A2E12; }
 @media (max-width: 480px) { .cform { padding: 24px; } }
+
+/* ---------- Saluto finale ---------- */
+.closing { background: var(--cork); color: var(--ink); }
+.closing__in { display: flex; flex-direction: column; align-items: center; gap: 28px; padding-top: 120px; padding-bottom: 120px; text-align: center; }
+.closing__lines { font-family: var(--serif); font-size: clamp(30px, 4vw, 48px); line-height: 1.35; }
+.closing__rule { display: block; width: 40px; height: 1px; background: rgba(23, 48, 45, .35); }
+.closing__sign { font-size: 15px; color: var(--cork-ink); }
 
 /* ---------- Footer ---------- */
 .site-footer { background: var(--forest); color: var(--forest-text); }

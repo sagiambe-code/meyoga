@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MEY_VERSION', '1.1.0' );
+define( 'MEY_VERSION', '1.2.0' );
 define( 'MEY_DIR', get_template_directory() );
 define( 'MEY_URI', get_template_directory_uri() );
 

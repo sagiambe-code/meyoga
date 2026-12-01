@@ -52,6 +52,8 @@ function mey_defaults() {
 		'lessons_note'      => 'Gli orari cambiano con le stagioni:',
 		'lessons_note_link' => 'scrivimi per i posti liberi',
 		'retreats_note'     => 'Organizzo anche ritiri ed eventi: le date escono su',
+		'closing_lines'     => "Ringrazia il tuo corpo.\nSentiti grato.\nAccenna un sorriso.",
+		'closing_signature' => 'Mey, a fine lezione',
 
 		// Capitolo Climb.
 		'climb_intro'       => "L'arrampicata come pratica di ascolto: in parete, come sul tappetino.",
