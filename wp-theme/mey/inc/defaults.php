@@ -52,7 +52,7 @@ function mey_defaults() {
 		'lessons_note'      => 'Gli orari cambiano con le stagioni:',
 		'lessons_note_link' => 'scrivimi per i posti liberi',
 		'retreats_note'     => 'Organizzo anche ritiri ed eventi: le date escono su',
-		'closing_lines'     => "Ringrazia il tuo corpo.\nSentiti grato.\nAccenna un sorriso.",
+		'closing_lines'     => "Accenna un sorriso.\nRingrazia il tuo corpo.\nSentiti grato.",
 		'closing_signature' => 'Mey, a fine lezione',
 
 		// Capitolo Climb.
