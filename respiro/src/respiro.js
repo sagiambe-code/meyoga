@@ -145,6 +145,90 @@ function tappetino() {
   io.observe(mat);
 }
 
+// ── Climb: la via. Una corda sottile unisce le prese di "Cosa propongo" e si disegna scorrendo;
+// ogni presa si accende (prende colore e fa un respiro) quando la via la raggiunge.
+// Su desktop la via traversa da sinistra a destra all'altezza delle prese e scende o sale solo
+// nello spazio tra le colonne; su telefono corre nel margine a sinistra, mai sopra il testo.
+function via() {
+  const wall = document.querySelector('[data-rs-wall]');
+  if (!wall) return;
+  const arts = [...wall.querySelectorAll('.wall-grid > article')];
+  const holds = arts.map(a => a.querySelector('.hold'));
+  if (arts.length < 2) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'rs-via'); svg.setAttribute('aria-hidden', 'true');
+  wall.insertBefore(svg, wall.firstChild);
+  let segs = [], vertical = false, pts = [], best = 0, lit = new Set();
+
+  const accendi = i => {
+    if (lit.has(i)) return; lit.add(i);
+    const h = holds[i]; h.classList.add('rs-lit');
+    animate(h, { scale: [{ from: 1, to: 1.14, duration: 500, ease: 'outQuad' }, { to: 1, duration: 800, ease: 'inOutSine' }],
+      onComplete: () => (h.style.transform = '') });
+  };
+
+  const misura = () => {
+    const W = wall.offsetWidth, H = wall.offsetHeight;
+    svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    // posizioni con offsetTop/offsetLeft (gli article sono dentro .wall, che è il riferimento)
+    pts = arts.map(a => ({ x: a.offsetLeft, cx: a.offsetLeft + 30, cy: a.offsetTop + 25 }));
+    // telefono (colonna unica) o tablet (2 + 1): se una presa sta su un'altra riga, la via segue lo sguardo
+    vertical = pts.some((p, i) => i && p.cy - pts[i - 1].cy > 120);
+    svg.innerHTML = '';
+    segs = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      let d;
+      if (b.cy - a.cy > 120) {
+        const g = Math.max(8, Math.min(...pts.map(p => p.x)) / 2);   // il margine a sinistra della parete
+        d = `M${a.x - 4} ${a.cy} C${g} ${a.cy} ${g} ${a.cy} ${g} ${a.cy + 26} L${g} ${b.cy - 26} C${g} ${b.cy} ${g} ${b.cy} ${b.x - 4} ${b.cy}`;
+      } else {
+        const gx = b.x - 22;                          // a metà dello spazio tra le colonne
+        d = `M${a.cx + 34} ${a.cy} L${gx - 10} ${a.cy} C${gx + 8} ${a.cy} ${gx + 2} ${b.cy} ${b.x - 4} ${b.cy}`;
+      }
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', d);
+      svg.appendChild(path);
+      const L = path.getTotalLength();
+      path.style.strokeDasharray = L; path.style.strokeDashoffset = L;
+      segs.push({ path, L, drawn: 0 });
+    }
+    best = 0; aggiorna(true);
+  };
+
+  // avanzamento monotono: la via non torna indietro risalendo la pagina
+  const aggiorna = (redraw) => {
+    const r = wall.getBoundingClientRect(), vh = innerHeight;
+    let prog = [];
+    if (vertical) {
+      const T = vh * 0.72 - r.top;                    // la "linea dello sguardo" in coordinate della parete
+      if (T > pts[0].cy) accendi(0);
+      prog = segs.map((_, i) => Math.min(1, Math.max(0, (T - pts[i].cy) / Math.max(160, pts[i + 1].cy - pts[i].cy))));
+    } else {
+      const P = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.5)));
+      if (P > 0) accendi(0);
+      const tot = segs.reduce((t, sg) => t + sg.L, 0);
+      let rem = P * tot;
+      prog = segs.map(sg => { const q = Math.min(1, rem / sg.L); rem = Math.max(0, rem - sg.L); return q; });
+    }
+    prog.forEach((q, i) => {
+      const sg = segs[i];
+      q = Math.max(q, sg.drawn);
+      if (q !== sg.drawn || redraw) { sg.drawn = q; sg.path.style.strokeDashoffset = sg.L * (1 - q); }
+      if (q >= 1) accendi(i + 1);
+    });
+  };
+
+  let raf = 0;
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; aggiorna(); }); }, { passive: true });
+  let rt = 0;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => {
+    const keep = segs.map(sg => sg.drawn); misura(); segs.forEach((sg, i) => { sg.drawn = keep[i] || 0; sg.path.style.strokeDashoffset = sg.L * (1 - sg.drawn); });
+  }, 150); });
+  misura();
+}
+
 function avvia() {
   if (!root.classList.contains('rs-js')) return;   // senza JS o con "riduci movimento": tutto fermo e visibile
   root.classList.add('rs-run');
@@ -152,6 +236,7 @@ function avvia() {
   Promise.race([fonts, new Promise(r => setTimeout(r, 500))]).then(() => {
     apertura();
     tappetino();
+    via();
     respiriAllIngresso(document);
   });
 }
