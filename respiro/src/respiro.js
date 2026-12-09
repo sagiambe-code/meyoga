@@ -1,5 +1,6 @@
 // Yoga con Mey — il respiro. Sezione 1: apertura.
 import { createTimeline } from 'animejs/timeline';
+import { animate } from 'animejs/animation';
 
 const root = document.documentElement;
 const IN = 700, OUT = 1000;                 // respiro corto: inspirazione 0,7 s, espirazione 1 s
@@ -73,11 +74,86 @@ function apertura() {
   window.__rsApertura = tl;
 }
 
+// ── Respiro all'ingresso: ogni elemento [data-rs="b"] respira quando entra nello schermo.
+// Quelli che entrano insieme (le tre card su desktop) partono sfasati di 150 ms.
+function respiriAllIngresso(scope) {
+  // quelli dentro il tappetino aspettano che sia srotolato
+  const els = [...scope.querySelectorAll('[data-rs="b"]')].filter(el => scope !== document || !el.closest('[data-rs-mat]'));
+  if (!els.length) return;
+  const io = new IntersectionObserver(entries => {
+    let k = 0;
+    entries.forEach(en => {
+      const el = en.target;
+      if (en.isIntersecting) {
+        io.unobserve(el);
+        animate(el, { ...respiro(16, 1, 1, 600, 900), delay: k++ * 150, onComplete: () => { el.classList.add('rs-in'); pulisci([el]); } });
+      } else if (en.boundingClientRect.bottom < 0) {   // già sopra lo schermo (arrivo da un link interno): subito visibile
+        io.unobserve(el); el.classList.add('rs-in');
+      }
+    });
+  }, { rootMargin: '0px 0px -12% 0px' });
+  els.forEach(el => io.observe(el));
+}
+
+// ── Yoga: il tappetino si srotola. Su desktop da sinistra, su telefono dall'alto (è lungo e stretto).
+// Un rotolo segue il bordo che si apre e si assottiglia man mano.
+function tappetino() {
+  const mat = document.querySelector('[data-rs-mat]');
+  if (!mat) return;
+  const wrap = mat.parentElement;
+  const R = parseFloat(getComputedStyle(mat).borderTopLeftRadius) || 28;
+  const roll = document.createElement('div');
+  roll.className = 'rs-roll'; roll.setAttribute('aria-hidden', 'true');
+  wrap.appendChild(roll);
+  const marks = [...mat.querySelectorAll('.mk')];
+
+  const fine = () => {
+    mat.style.clipPath = ''; mat.classList.add('rs-open'); roll.remove();
+    respiriAllIngresso(mat);
+    animate(marks, { scale: { from: 0, to: 1 }, opacity: { from: 0, to: 1 }, duration: 700, ease: 'outQuad', delay: (_, i) => i * 80,
+      onComplete: () => pulisci(marks) });
+  };
+
+  const srotola = () => {
+    const vertical = innerWidth < 640;
+    // misure senza trasformazioni: offsetTop/offsetLeft rispetto al contenitore
+    const x0 = mat.offsetLeft, y0 = mat.offsetTop, W = mat.offsetWidth, H = mat.offsetHeight;
+    const L = vertical ? H : W;
+    // sul telefono il tratto visibile si srotola con calma, il resto (fuori schermo) in fretta
+    const vis = vertical ? Math.min(L, Math.max(240, innerHeight - mat.getBoundingClientRect().top)) : L;
+    const st = { e: 0 };
+    const draw = () => {
+      const e = st.e, left = L - e;
+      mat.style.clipPath = vertical ? `inset(0 0 ${left}px 0 round ${R}px)` : `inset(0 ${left}px 0 0 round ${R}px)`;
+      const d = 34 - 26 * (e / L);                       // il rotolo si assottiglia: da 34 a 8 px
+      if (vertical) Object.assign(roll.style, { left: x0 + 'px', width: W + 'px', top: (y0 + e - d / 2) + 'px', height: d + 'px', borderRadius: d / 2 + 'px' });
+      else Object.assign(roll.style, { top: y0 + 'px', height: H + 'px', left: (x0 + e - d / 2) + 'px', width: d + 'px', borderRadius: d / 2 + 'px' });
+    };
+    roll.classList.toggle('rs-roll-v', vertical);
+    roll.style.opacity = 1;
+    draw();
+    const tl = createTimeline({ onUpdate: draw, onComplete: fine });
+    tl.add(st, { e: vis, duration: vertical ? 1600 : 1800, ease: 'inOutSine' });
+    if (vis < L) tl.add(st, { e: L, duration: 350, ease: 'inQuad' });
+    tl.add(roll, { opacity: 0, duration: 300, ease: 'outQuad' }, '-=300');
+  };
+
+  const io = new IntersectionObserver(([en]) => {
+    if (en.isIntersecting) { io.disconnect(); srotola(); }
+    else if (en.boundingClientRect.top < 0) { io.disconnect(); fine(); }   // già passato: aperto subito
+  }, { rootMargin: '0px 0px -25% 0px' });
+  io.observe(mat);
+}
+
 function avvia() {
   if (!root.classList.contains('rs-js')) return;   // senza JS o con "riduci movimento": tutto fermo e visibile
   root.classList.add('rs-run');
   const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
-  Promise.race([fonts, new Promise(r => setTimeout(r, 500))]).then(apertura);
+  Promise.race([fonts, new Promise(r => setTimeout(r, 500))]).then(() => {
+    apertura();
+    tappetino();
+    respiriAllIngresso(document);
+  });
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia);
