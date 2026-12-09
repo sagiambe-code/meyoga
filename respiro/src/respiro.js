@@ -70,6 +70,7 @@ function apertura() {
     pulisci([...doors, ...imgs, eyebrow, sub, rating, ...h1.querySelectorAll('.rs-w')]);
     stars.forEach(s => (s.style.color = ''));
     root.classList.add('rs-done');
+    prenota();
   });
   window.__rsApertura = tl;
 }
@@ -229,6 +230,77 @@ function via() {
   misura();
 }
 
+const LIN = 1600, LOUT = 2400;               // respiro lungo: inspirazione 1,6 s, espirazione 2,4 s
+
+// Avvia fn una volta quando el entra nello schermo; se è già sopra (arrivo da un link interno), chiama subito fine.
+function unaVolta(el, fn, fine, margin = '0px 0px -15% 0px') {
+  const io = new IntersectionObserver(([en]) => {
+    if (en.isIntersecting) { io.disconnect(); fn(); }
+    else if (en.boundingClientRect.bottom < 0) { io.disconnect(); fine(); }
+  }, { rootMargin: margin });
+  io.observe(el);
+}
+
+// ── Newsletter "Ritmi Ancestrali": un arco di giornata. Il sole sale e scende lungo l'arco
+// (un respiro lungo) e al tramonto diventa luna. Disegnato una volta sola, il modulo resta fermo.
+function giornata() {
+  const sec = document.querySelector('[data-rs-giornata]');
+  if (!sec) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'rs-arco'); svg.setAttribute('viewBox', '0 0 200 112'); svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = '<line x1="2" y1="102" x2="198" y2="102" class="rs-oriz"/>' +
+    '<path d="M14 102 A86 86 0 0 1 186 102" class="rs-arc"/>' +
+    '<g class="rs-astro"><circle r="8" class="rs-sole"/><circle r="8" cx="16" cy="-5" class="rs-ombra"/></g>';
+  sec.appendChild(svg);
+  const arc = svg.querySelector('.rs-arc'), astro = svg.querySelector('.rs-astro');
+  const sole = svg.querySelector('.rs-sole'), ombra = svg.querySelector('.rs-ombra');
+  const L = arc.getTotalLength();
+  arc.style.strokeDasharray = L;
+  const st = { t: 0, o: 16 };
+  const draw = () => {
+    const pt = arc.getPointAtLength(L * st.t);
+    arc.style.strokeDashoffset = L * (1 - st.t);
+    astro.setAttribute('transform', `translate(${pt.x} ${pt.y})`);
+    ombra.setAttribute('cx', st.o);
+  };
+  const luna = () => { st.t = 1; st.o = 6; draw(); sole.style.fill = '#F3E6C4'; ombra.style.opacity = 1; svg.classList.add('rs-notte'); };
+  draw();
+  unaVolta(sec, () => {
+    const tl = createTimeline({ onUpdate: draw });
+    tl.add(st, { t: 0.5, duration: LIN, ease: 'outQuad' })          // inspirazione: il sole sale
+      .add(st, { t: 1, duration: LOUT, ease: 'inOutSine' })          // espirazione: tramonta
+      .add(sole, { fill: { from: '#D9A04A', to: '#F3E6C4' }, duration: 900, ease: 'inOutSine' })
+      .add(ombra, { opacity: { from: 0, to: 1 }, duration: 300 }, '<<')
+      .add(st, { o: 6, duration: 900, ease: 'inOutSine' }, '<<')    // l'ombra scivola: falce di luna
+      .then(() => svg.classList.add('rs-notte'));
+  }, luna, '0px 0px -30% 0px');
+}
+
+// ── Prenota: il pulsante dell'header fa un solo respiro lungo, dopo l'apertura, poi resta fermo.
+function prenota() {
+  const b = document.querySelector('.hdr-cta');
+  if (!b) return;
+  animate(b, { scale: [{ from: 1, to: 1.05, duration: LIN, ease: 'inOutSine' }, { to: 1, duration: LOUT, ease: 'inOutSine' }],
+    delay: 300, onComplete: () => (b.style.transform = '') });
+}
+
+// ── Saluto finale: le tre righe arrivano piano, a un respiro l'una dall'altra, poi la firma.
+function saluto() {
+  const sec = document.querySelector('[data-rs-saluto]');
+  if (!sec) return;
+  const righe = [...sec.querySelectorAll('.rs-l')];
+  const coda = [...sec.querySelectorAll('[data-rs-coda]')];
+  const tutti = [...righe, ...coda];
+  const fine = () => { tutti.forEach(el => el.classList.add('rs-in')); pulisci(tutti); };
+  unaVolta(sec, () => {
+    const tl = createTimeline();
+    righe.forEach((r, i) => tl.add(r, respiro(14, 1, 1, LIN, LOUT), i * 1400));
+    tl.add(coda, respiro(8, 1, 1, LIN * 0.6, LOUT * 0.6), righe.length * 1400 + 200);
+    tl.then(fine);
+  }, fine, '0px 0px -20% 0px');
+}
+
 function avvia() {
   if (!root.classList.contains('rs-js')) return;   // senza JS o con "riduci movimento": tutto fermo e visibile
   root.classList.add('rs-run');
@@ -237,6 +309,8 @@ function avvia() {
     apertura();
     tappetino();
     via();
+    giornata();
+    saluto();
     respiriAllIngresso(document);
   });
 }
