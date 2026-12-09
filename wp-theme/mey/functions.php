@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MEY_VERSION', '1.2.0' );
+define( 'MEY_VERSION', '1.3.0' );
 define( 'MEY_DIR', get_template_directory() );
 define( 'MEY_URI', get_template_directory_uri() );
 
@@ -46,8 +46,25 @@ add_action( 'after_setup_theme', 'mey_setup' );
 function mey_assets() {
 	wp_enqueue_style( 'mey', get_stylesheet_uri(), array(), MEY_VERSION );
 	wp_enqueue_script( 'mey', MEY_URI . '/assets/js/mey.js', array(), MEY_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+	if ( is_front_page() ) {
+		// Il respiro: le animazioni della Home (Anime.js 4, licenza MIT, incluso nel tema).
+		wp_enqueue_script( 'mey-respiro', MEY_URI . '/assets/js/respiro.min.js', array(), MEY_VERSION, array( 'in_footer' => false, 'strategy' => 'defer' ) );
+	}
 }
 add_action( 'wp_enqueue_scripts', 'mey_assets' );
+
+/**
+ * Il respiro: prima di tutto il resto, segna la pagina come animabile (classe .rs-js) solo se
+ * "riduci movimento" non è attivo. Se lo script delle animazioni non parte entro 2,5 secondi,
+ * la classe viene tolta e la pagina si mostra comunque completa.
+ */
+function mey_respiro_head() {
+	if ( ! is_front_page() ) {
+		return;
+	}
+	wp_print_inline_script_tag( "(function(d){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('rs-js');setTimeout(function(){if(!d.classList.contains('rs-run'))d.classList.remove('rs-js')},2500);})(document.documentElement);" );
+}
+add_action( 'wp_head', 'mey_respiro_head', 0 );
 
 /**
  * Precarica i due font principali per evitare il "salto" del testo.

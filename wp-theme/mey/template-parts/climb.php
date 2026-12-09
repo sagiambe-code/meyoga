@@ -11,15 +11,15 @@ $proposals = mey_items( 'mey_proposta' );
 ?>
 <div id="climb" class="chapter-climb">
 	<section class="wrap chapter__head" aria-labelledby="climb-title">
-		<h2 id="climb-title" class="title-xl"><?php echo esc_html( mey_get( 'door_climb_title' ) ); ?></h2>
-		<p class="chapter__intro"><?php echo esc_html( mey_get( 'climb_intro' ) ); ?></p>
+		<h2 id="climb-title" class="title-xl" data-rs="b"><?php echo esc_html( mey_get( 'door_climb_title' ) ); ?></h2>
+		<p class="chapter__intro" data-rs="b"><?php echo esc_html( mey_get( 'climb_intro' ) ); ?></p>
 	</section>
 
 	<section class="wrap climb-story" aria-labelledby="climb-storia">
-		<div class="climb-story__photo">
+		<div class="climb-story__photo" data-rs="b">
 			<?php mey_image( 'climb_photo', 'mey-parete.jpg', 'Mey arrampica su un masso di roccia chiara, appesa con un braccio e una gamba tesa', array( 'loading' => 'lazy' ), 'mey-tall' ); ?>
 		</div>
-		<div class="climb-story__text">
+		<div class="climb-story__text" data-rs="b">
 			<h3 id="climb-storia" class="title-l"><?php echo esc_html( mey_get( 'climb_title' ) ); ?></h3>
 			<?php echo mey_kses( wpautop( mey_get( 'climb_story' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		</div>
@@ -27,8 +27,8 @@ $proposals = mey_items( 'mey_proposta' );
 
 	<?php if ( $proposals ) : ?>
 		<section class="wrap proposals" aria-labelledby="climb-proposte">
-			<div class="wall">
-				<h3 id="climb-proposte" class="eyebrow"><?php echo esc_html( mey_get( 'proposals_title' ) ); ?></h3>
+			<div class="wall" data-rs-wall>
+				<h3 id="climb-proposte" class="eyebrow" data-rs="b"><?php echo esc_html( mey_get( 'proposals_title' ) ); ?></h3>
 				<div class="proposals__grid">
 					<?php
 					// Le prese: forme e colori si alternano da sole, una per proposta.
@@ -41,7 +41,7 @@ $proposals = mey_items( 'mey_proposta' );
 						$desc = function_exists( 'get_field' ) ? get_field( 'proposta_descrizione', $p->ID ) : get_post_meta( $p->ID, 'proposta_descrizione', true );
 						$hold = $holds[ $i % count( $holds ) ];
 						?>
-						<article class="proposal">
+						<article class="proposal" data-rs="b">
 							<svg class="hold" viewBox="0 0 44 36" aria-hidden="true"><path d="<?php echo esc_attr( $hold[0] ); ?>" fill="<?php echo esc_attr( $hold[1] ); ?>"/><circle cx="22" cy="18" r="3" fill="rgba(46,42,36,.45)"/></svg>
 							<h4 class="proposal__title"><?php echo esc_html( get_the_title( $p ) ); ?></h4>
 							<?php if ( $desc ) : ?>

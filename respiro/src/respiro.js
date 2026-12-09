@@ -106,7 +106,7 @@ function tappetino() {
   const roll = document.createElement('div');
   roll.className = 'rs-roll'; roll.setAttribute('aria-hidden', 'true');
   wrap.appendChild(roll);
-  const marks = [...mat.querySelectorAll('.mk')];
+  const marks = [...mat.querySelectorAll('.mk, .mat__mark')];
 
   const fine = () => {
     mat.style.clipPath = ''; mat.classList.add('rs-open'); roll.remove();
@@ -153,7 +153,7 @@ function tappetino() {
 function via() {
   const wall = document.querySelector('[data-rs-wall]');
   if (!wall) return;
-  const arts = [...wall.querySelectorAll('.wall-grid > article')];
+  const arts = [...wall.querySelectorAll('.wall-grid > article, .proposals__grid > .proposal')];
   const holds = arts.map(a => a.querySelector('.hold'));
   if (arts.length < 2) return;
   const NS = 'http://www.w3.org/2000/svg';

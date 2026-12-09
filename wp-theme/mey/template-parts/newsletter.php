@@ -13,7 +13,7 @@ if ( ! $substack ) {
 	return;
 }
 ?>
-<section id="newsletter" class="newsletter" aria-labelledby="nl-title">
+<section id="newsletter" class="newsletter" aria-labelledby="nl-title" data-rs-giornata>
 	<div class="wrap newsletter__in">
 		<p class="eyebrow"><?php echo esc_html( mey_get( 'nl_eyebrow' ) ); ?></p>
 		<h2 id="nl-title" class="newsletter__title"><?php echo esc_html( mey_get( 'nl_title' ) ); ?></h2>

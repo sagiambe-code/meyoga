@@ -11,23 +11,23 @@ defined( 'ABSPATH' ) || exit;
 $lessons = mey_items( 'mey_lezione' );
 ?>
 <section id="yoga" class="mat-wrap" aria-labelledby="yoga-title">
-	<div class="mat">
+	<div class="mat" data-rs-mat>
 		<i class="mat__mark mat__mark--t" aria-hidden="true"></i>
 		<i class="mat__mark mat__mark--b" aria-hidden="true"></i>
 		<i class="mat__mark mat__mark--l" aria-hidden="true"></i>
 		<i class="mat__mark mat__mark--r" aria-hidden="true"></i>
 
 		<div class="chapter__head">
-			<h2 id="yoga-title" class="title-xl"><?php echo esc_html( mey_get( 'door_yoga_title' ) ); ?></h2>
-			<p class="chapter__intro"><?php echo esc_html( mey_get( 'yoga_intro' ) ); ?></p>
+			<h2 id="yoga-title" class="title-xl" data-rs="b"><?php echo esc_html( mey_get( 'door_yoga_title' ) ); ?></h2>
+			<p class="chapter__intro" data-rs="b"><?php echo esc_html( mey_get( 'yoga_intro' ) ); ?></p>
 			<?php if ( mey_get( 'yoga_quote' ) ) : ?>
-				<blockquote class="chapter__quote">«<?php echo esc_html( mey_get( 'yoga_quote' ) ); ?>»<footer>— Mey</footer></blockquote>
+				<blockquote class="chapter__quote" data-rs="b">«<?php echo esc_html( mey_get( 'yoga_quote' ) ); ?>»<footer>— Mey</footer></blockquote>
 			<?php endif; ?>
 		</div>
 
 		<div id="lezioni" class="lessons">
 			<div class="lessons__in">
-				<div class="lessons__head">
+				<div class="lessons__head" data-rs="b">
 					<div>
 						<p class="eyebrow">Lezioni</p>
 						<h2 class="title-l"><?php echo esc_html( mey_get( 'lessons_title' ) ); ?></h2>
@@ -45,7 +45,7 @@ $lessons = mey_items( 'mey_lezione' );
 							$meta = array_filter( array( $f( 'lezione_durata' ), $f( 'lezione_livello' ) ) );
 							$when = array_filter( array( $f( 'lezione_quando' ), $f( 'lezione_sede' ) ) );
 							?>
-							<article class="lesson">
+							<article class="lesson" data-rs="b">
 								<div class="lesson__photo">
 									<?php
 									if ( has_post_thumbnail( $lesson ) ) {
@@ -74,9 +74,9 @@ $lessons = mey_items( 'mey_lezione' );
 				<?php endif; ?>
 
 				<div class="lessons__notes">
-					<p><?php echo esc_html( mey_get( 'lessons_note' ) ); ?> <a class="tap" href="<?php echo esc_url( mey_anchor( 'contatti' ) ); ?>"><?php echo esc_html( mey_get( 'lessons_note_link' ) ); ?></a>.</p>
+					<p data-rs="b"><?php echo esc_html( mey_get( 'lessons_note' ) ); ?> <a class="tap" href="<?php echo esc_url( mey_anchor( 'contatti' ) ); ?>"><?php echo esc_html( mey_get( 'lessons_note_link' ) ); ?></a>.</p>
 					<?php if ( mey_get( 'retreats_note' ) ) : ?>
-						<p><?php echo esc_html( mey_get( 'retreats_note' ) ); ?> <a class="tap" href="<?php echo esc_url( mey_get( 'instagram_url' ) ); ?>">Instagram</a>.</p>
+						<p data-rs="b"><?php echo esc_html( mey_get( 'retreats_note' ) ); ?> <a class="tap" href="<?php echo esc_url( mey_get( 'instagram_url' ) ); ?>">Instagram</a>.</p>
 					<?php endif; ?>
 				</div>
 			</div>
